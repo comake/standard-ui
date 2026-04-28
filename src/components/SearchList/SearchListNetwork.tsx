@@ -20,17 +20,20 @@ export function SearchListNetwork(props: SearchListNetworkProps) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Fetch data from network
-    // debounce the search term
+    let cancelled = false;
     const delayDebounceFn = setTimeout(async () => {
       setLoading(true);
       const results = await searchNetwork(searchTerm);
+      if (cancelled) return;
       setItems(results);
       setLoading(false);
     }, 300);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
+    return () => {
+      cancelled = true;
+      clearTimeout(delayDebounceFn);
+    };
+  }, [searchTerm, searchNetwork]);
 
   const handleSearchTermChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);

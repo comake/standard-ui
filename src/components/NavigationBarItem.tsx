@@ -104,7 +104,9 @@ export const NavigationBarItem = forwardRef<HTMLLIElement | HTMLAnchorElement, N
             // Only handle keyboard events for non-link elements (links handle Enter/Space natively)
             if (!link && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                onClick?.(e as any);
+                onClick?.(
+                    e as unknown as React.MouseEvent<HTMLLIElement | HTMLAnchorElement>
+                );
             }
         };
 
