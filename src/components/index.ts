@@ -17,6 +17,7 @@ export * from "./SvgIcon";
 export * from "./TabButton";
 export * from "./Tag";
 export * from "./TextInput";
+export * from "./Toggle";
 export * from "./Tooltip";
 export * from "./Typography";
 export * from "./VerticalSpacer";

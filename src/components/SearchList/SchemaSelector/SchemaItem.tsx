@@ -12,7 +12,7 @@ export function SchemaItem(props: SchemaItemProps) {
 
   const handleClick = useCallback(() => {
     handleItemSelect(item);
-  }, []);
+  }, [handleItemSelect, item]);
 
   return (
     <div

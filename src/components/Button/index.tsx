@@ -200,7 +200,7 @@ export const Button = forwardRef<
     ]);
 
     if (tooltipProps) {
-      <Tooltip {...tooltipProps}>{ButtonContent}</Tooltip>;
+      return <Tooltip {...tooltipProps}>{ButtonContent}</Tooltip>;
     }
 
     return ButtonContent;

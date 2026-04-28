@@ -1,4 +1,4 @@
-import React, { ComponentType, FC, useMemo } from 'react';
+import React, { ComponentType, FC } from 'react';
 import Search from './Search';
 import MoreHorizontal from './MoreHorizontal';
 import Trash from './Trash';
@@ -133,22 +133,19 @@ const IconMap = {
 export type SvgIconProps = SvgSupportedIconProps | SvgExternalIconProps;
 
 export const SvgIcon: FC<SvgIconProps> = (props) => {
-    const { Icon, icon, iconProps } = useMemo(() => {
-        if ('icon' in props) {
-            const { icon, ...iconProps } = props;
-            if (icon in IconMap) {
-                return { Icon: IconMap[icon], iconProps };
-            } else {
-                return { icon, iconProps: {} };
-            }
-        } else if ('ExternalIcon' in props) {
-            return { Icon: props.ExternalIcon, iconProps: {} };
+    if ('icon' in props) {
+        const { icon, ...iconProps } = props;
+        if (icon in IconMap) {
+            const Icon = IconMap[icon];
+            return <Icon {...iconProps} />;
         }
-        return { icon: '', iconProps: {} };
-    }, []);
-
-    if (!Icon) return <>{icon}</>;
-    return <Icon {...iconProps} />;
+        return <>{icon}</>;
+    }
+    if ('ExternalIcon' in props) {
+        const ExternalIcon = props.ExternalIcon;
+        return <ExternalIcon />;
+    }
+    return null;
 };
 
 export default SvgIcon;
