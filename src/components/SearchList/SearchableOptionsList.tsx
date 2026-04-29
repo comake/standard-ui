@@ -7,7 +7,6 @@ import React, {
   useState,
 } from "react";
 import { twMerge } from "tailwind-merge";
-import _ from "lodash";
 import TextInput from "../TextInput";
 import CreateNewEntry from "./CreateNewEntry";
 import { SearchListItem } from ".";
@@ -54,7 +53,7 @@ export function createRendererWithNavigationBarItem<
     return (
       <NavigationBarItem
         disabled={item.disabled}
-        textLeft={_.get(item, labelKey) as ReactNode}
+        textLeft={item[labelKey] as ReactNode}
         onClick={onClick}
       />
     );
@@ -87,7 +86,7 @@ export function SearchableOptionsList<T>(props: SearchableOptionsListProps<T>) {
     const results = searchTerm
       ? items.map((set) =>
           set.filter((item) =>
-            (_.get(item, filterByKey) as string)
+            (item[filterByKey] as unknown as string)
               ?.toLowerCase()
               .includes(searchTerm.toLowerCase())
           )

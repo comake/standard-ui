@@ -2,6 +2,7 @@
 import React, { PropsWithChildren, useMemo } from "react";
 import * as RxDialog from "@radix-ui/react-dialog";
 import { twMerge } from "tailwind-merge";
+import { RadixDialogContentBase } from "../_internal/RadixDialogContentBase";
 
 export type DialogVariants = "primary" | "secondary";
 export type DialogSize = "s" | "m" | "l" | "xl";
@@ -55,24 +56,24 @@ export function DialogContent({
     [variant, size, className]
   );
 
+  const mergedOverlayClassName = useMemo(
+    () => twMerge("dialog-overlay", overlayClassName),
+    [overlayClassName]
+  );
+
   return (
-    <RxDialog.Portal>
-      {!hideOverlay && (
-        <RxDialog.Overlay
-          className={twMerge("dialog-overlay", overlayClassName)}
-        />
-      )}
-      <RxDialog.Content
-        className={contentClassName}
-        onEscapeKeyDown={onEscapeKeyDown}
-        onPointerDownOutside={onPointerDownOutside}
-        onInteractOutside={onInteractOutside}
-        aria-label={ariaLabel}
-        aria-describedby={ariaDescribedBy}
-      >
-        {children}
-      </RxDialog.Content>
-    </RxDialog.Portal>
+    <RadixDialogContentBase
+      contentClassName={contentClassName}
+      overlayClassName={mergedOverlayClassName}
+      hideOverlay={hideOverlay}
+      onEscapeKeyDown={onEscapeKeyDown}
+      onPointerDownOutside={onPointerDownOutside}
+      onInteractOutside={onInteractOutside}
+      ariaLabel={ariaLabel}
+      ariaDescribedBy={ariaDescribedBy}
+    >
+      {children}
+    </RadixDialogContentBase>
   );
 }
 
