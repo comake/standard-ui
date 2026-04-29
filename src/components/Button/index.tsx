@@ -7,11 +7,11 @@ import React, {
 } from "react";
 import SvgIcon, {
   SvgExternalIconProps,
-  SvgIconProps,
   SvgSupportedIconProps,
 } from "../SvgIcon";
 import { twMerge } from "tailwind-merge";
 import Tooltip, { TooltipProps } from "../Tooltip";
+import { toSvgIconProps } from "../_internal/svgIconProps";
 import "../index.css";
 
 type ButtonVariants = "primary" | "secondary" | "link";
@@ -50,7 +50,6 @@ const classMapping: Record<ButtonVariants, string> = {
   link: "link",
 };
 
-// eslint-disable-next-line react/display-name
 export const Button = forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
   ButtonProps
@@ -107,16 +106,8 @@ export const Button = forwardRef<
       ]
     );
     const content = useMemo(() => {
-      const startIconProps =
-        startIcon &&
-        ((typeof startIcon === "string"
-          ? { icon: startIcon }
-          : { ExternalIcon: startIcon }) as SvgIconProps);
-      const endIconProps =
-        endIcon &&
-        ((typeof endIcon === "string"
-          ? { icon: endIcon }
-          : { ExternalIcon: endIcon }) as SvgIconProps);
+      const startIconProps = startIcon && toSvgIconProps(startIcon);
+      const endIconProps = endIcon && toSvgIconProps(endIcon);
 
       return (
         <>
@@ -206,5 +197,7 @@ export const Button = forwardRef<
     return ButtonContent;
   }
 );
+
+Button.displayName = "Button";
 
 export default Button;

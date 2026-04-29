@@ -1,6 +1,7 @@
-import React, { PropsWithChildren, useMemo } from "react";
+import React, { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
-import SvgIcon, { SvgSupportedIconProps } from "../SvgIcon";
+import { SvgSupportedIconProps } from "../SvgIcon";
+import { useCloseContent } from "../_internal/closeContent";
 
 export interface AlertCloseProps extends PropsWithChildren {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -18,15 +19,7 @@ export function AlertClose({
   ariaLabel = "Close",
   children,
 }: AlertCloseProps) {
-  const content = useMemo(() => {
-    if (children) return children;
-    return (
-      <SvgIcon
-        icon={icon ?? "close"}
-        className={twMerge("icon", iconClassName)}
-      />
-    );
-  }, [children, icon, iconClassName]);
+  const content = useCloseContent(children, icon, iconClassName);
 
   return (
     <button

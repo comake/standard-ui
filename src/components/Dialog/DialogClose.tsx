@@ -1,8 +1,9 @@
 "use client";
-import React, { PropsWithChildren, useMemo } from "react";
+import React, { PropsWithChildren } from "react";
 import * as RxDialog from "@radix-ui/react-dialog";
 import { twMerge } from "tailwind-merge";
-import SvgIcon, { SvgSupportedIconProps } from "../SvgIcon";
+import { SvgSupportedIconProps } from "../SvgIcon";
+import { useCloseContent } from "../_internal/closeContent";
 
 export interface DialogCloseProps extends PropsWithChildren {
   asChild?: boolean;
@@ -20,15 +21,7 @@ export function DialogClose({
   ariaLabel = "Close",
   children,
 }: DialogCloseProps) {
-  const content = useMemo(() => {
-    if (children) return children;
-    return (
-      <SvgIcon
-        icon={icon ?? "close"}
-        className={twMerge("icon", iconClassName)}
-      />
-    );
-  }, [children, icon, iconClassName]);
+  const content = useCloseContent(children, icon, iconClassName);
 
   return (
     <RxDialog.Close

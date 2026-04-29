@@ -1,8 +1,9 @@
 "use client";
-import React, { PropsWithChildren, useMemo } from "react";
+import React, { PropsWithChildren } from "react";
 import * as RxPopover from "@radix-ui/react-popover";
 import { twMerge } from "tailwind-merge";
-import SvgIcon, { SvgSupportedIconProps } from "../SvgIcon";
+import { SvgSupportedIconProps } from "../SvgIcon";
+import { useCloseContent } from "../_internal/closeContent";
 
 export interface PopoverCloseProps extends PropsWithChildren {
   asChild?: boolean;
@@ -20,15 +21,7 @@ export function PopoverClose({
   ariaLabel = "Close",
   children,
 }: PopoverCloseProps) {
-  const content = useMemo(() => {
-    if (children) return children;
-    return (
-      <SvgIcon
-        icon={icon ?? "close"}
-        className={twMerge("icon", iconClassName)}
-      />
-    );
-  }, [children, icon, iconClassName]);
+  const content = useCloseContent(children, icon, iconClassName);
 
   return (
     <RxPopover.Close
