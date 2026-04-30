@@ -28,3 +28,7 @@ export * from "./Toggle";
 export * from "./Tooltip";
 export * from "./Typography";
 export * from "./VerticalSpacer";
+
+// v2 / refactored presentational components live under their own namespace
+// to avoid colliding with the v1 exports above.
+export * as v2 from "./v2";
