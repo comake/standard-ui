@@ -1,23 +1,30 @@
 import React, { ReactNode, useCallback, useMemo, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { twMerge } from 'tailwind-merge';
-import type { SelectClasses, SelectOption, SelectVariant } from './types';
+import type {
+  MultiSelectClasses,
+  MultiSelectOption,
+  MultiSelectVariant,
+} from './types';
 
 export interface MultiSelectProps<TValue extends string = string> {
-  options: SelectOption<TValue>[];
+  options: MultiSelectOption<TValue>[];
   value?: TValue[];
   onChange?: (value: TValue[]) => void;
   placeholder?: string;
   disabled?: boolean;
   fullWidth?: boolean;
-  variant?: SelectVariant;
+  variant?: MultiSelectVariant;
   ariaLabel?: string;
-  classes?: SelectClasses;
+  classes?: MultiSelectClasses;
   className?: string;
   triggerIcon?: ReactNode;
   arrowIcon?: ReactNode;
-  renderTriggerLabel?: (selected: SelectOption<TValue>[]) => ReactNode;
-  renderOption?: (option: SelectOption<TValue>, isActive: boolean) => ReactNode;
+  renderTriggerLabel?: (selected: MultiSelectOption<TValue>[]) => ReactNode;
+  renderOption?: (
+    option: MultiSelectOption<TValue>,
+    isActive: boolean
+  ) => ReactNode;
 }
 
 export function MultiSelect<TValue extends string = string>({
@@ -45,7 +52,7 @@ export function MultiSelect<TValue extends string = string>({
   );
 
   const handleToggle = useCallback(
-    (option: SelectOption<TValue>) => {
+    (option: MultiSelectOption<TValue>) => {
       if (option.disabled) return;
       const next = new Set(selectedValues);
       if (next.has(option.value)) next.delete(option.value);

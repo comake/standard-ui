@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import type { LabelValue } from '../../types';
-import { Select, type SelectProps } from './Select';
+import Select, { type SelectOption } from '../Select';
 
 enum DefaultViews {
   TABLE = 'table',
@@ -27,12 +27,12 @@ function ViewSwitcher<T extends string>({
     [onViewChange]
   );
 
-  const options = useMemo<SelectProps<T>['options']>(
+  const options = useMemo<SelectOption<T>[]>(
     () =>
       (views ?? [
         { label: 'Table', value: DefaultViews.TABLE as unknown as T },
         { label: 'List', value: DefaultViews.LIST as unknown as T },
-      ]) as SelectProps<T>['options'],
+      ]) as SelectOption<T>[],
     [views]
   );
 

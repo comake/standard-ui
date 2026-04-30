@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
-export type SelectVariant = 'primary' | 'secondary';
+export type MultiSelectVariant = 'primary' | 'secondary';
 
-export interface SelectOption<TValue extends string = string> {
+export interface MultiSelectOption<TValue extends string = string> {
   value: TValue;
   label: ReactNode;
   iconUrl?: string;
@@ -10,7 +10,7 @@ export interface SelectOption<TValue extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectClasses {
+export interface MultiSelectClasses {
   root?: string;
   trigger?: string;
   popover?: string;

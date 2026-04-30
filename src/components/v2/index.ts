@@ -1,5 +1,6 @@
-// Composite / opinionated v2 components.
-// All v2 components are presentational; they receive data and callbacks via props.
+// Additional presentational components and composites.
+// Names that overlap with the v1 components are intentionally excluded so
+// that the package exposes a single, conflict-free top-level namespace.
 
 // Folders with their own barrels.
 export * from './NavigationBar';
@@ -56,9 +57,6 @@ export type { SectionHeaderProps } from './SectionHeader';
 export { default as TabButtonWithCount } from './TabButtonWitCount';
 export type { TabButtonWithCountProps } from './TabButtonWitCount';
 
-export { default as Tag } from './Tag';
-export type { TagProps } from './Tag';
-
 export { default as UserAvatar } from './UserAvatar';
 
 export { default as ViewSwitcher } from './ViewSwitcher';
@@ -67,9 +65,6 @@ export type { ViewSwitcherProps } from './ViewSwitcher';
 // Composite components in folders.
 export { default as Accordion } from './Accordion';
 export type { AccordionProps } from './Accordion';
-
-export { default as Drawer } from './Drawer';
-export type { DrawerProps } from './Drawer';
 
 export { default as EntityImageGallery } from './EntityImageGallery';
 export type { EntityImageGalleryProps } from './EntityImageGallery';

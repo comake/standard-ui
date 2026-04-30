@@ -28,4 +28,4 @@ export * from "./Toggle";
 export * from "./Tooltip";
 export * from "./Typography";
 export * from "./VerticalSpacer";
-export * as v2 from "./v2";
+export * from "./v2";
