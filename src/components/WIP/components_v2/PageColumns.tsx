@@ -1,3 +1,4 @@
+import React from 'react';
 import { twJoin } from 'tailwind-merge';
 
 interface PageColumnsProps {
