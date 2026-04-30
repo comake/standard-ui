@@ -15,7 +15,7 @@ export interface FixedSidebarLayoutProps {
   classes?: FixedSidebarClasses;
 }
 
-function FixedSidebarLayout(
+export function FixedSidebarLayout(
   props: PropsWithChildren<FixedSidebarLayoutProps>
 ) {
   const { sidebar, topRightSlot, classes, children } = props;
