@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, ReactNode } from 'react';
 import { twJoin, twMerge } from 'tailwind-merge';
-import { Button } from '../';
+import { Button } from '../Button';
 
 export interface CollapsibleSidebarClasses {
   root?: string;
@@ -26,7 +26,7 @@ export interface CollapsibleSidebarLayoutProps {
   classes?: CollapsibleSidebarClasses;
 }
 
-function CollapsibleSidebarLayout(
+export function CollapsibleSidebarLayout(
   props: PropsWithChildren<CollapsibleSidebarLayoutProps>
 ) {
   const {
