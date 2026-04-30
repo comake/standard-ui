@@ -25,7 +25,7 @@ export interface SplitPaneLayoutProps {
   classes?: SplitPaneClasses;
 }
 
-function SplitPaneLayout(props: SplitPaneLayoutProps) {
+export function SplitPaneLayout(props: SplitPaneLayoutProps) {
   const {
     left,
     right,

@@ -16,7 +16,7 @@ export interface AppShellProps {
   classes?: AppShellClasses;
 }
 
-function AppShell(props: PropsWithChildren<AppShellProps>) {
+export function AppShell(props: PropsWithChildren<AppShellProps>) {
   const {
     header,
     sidebar,

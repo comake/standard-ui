@@ -1,6 +1,6 @@
 import React, { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
 import { twMerge } from 'tailwind-merge';
-import { Button } from '../';
+import { Button } from '../Button';
 
 export interface MobileDrawerShellClasses {
   root?: string;
@@ -19,7 +19,7 @@ export interface MobileDrawerShellProps {
   classes?: MobileDrawerShellClasses;
 }
 
-const MobileDrawerShell: FC<PropsWithChildren<MobileDrawerShellProps>> = (
+export const MobileDrawerShell: FC<PropsWithChildren<MobileDrawerShellProps>> = (
   props
 ) => {
   const {
