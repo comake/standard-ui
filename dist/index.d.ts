@@ -761,6 +761,39 @@ interface SelectMultipleProps<Value extends string> extends SelectBaseProps<Valu
 type SelectProps<Value extends string> = SelectSingleProps<Value> | SelectMultipleProps<Value>;
 declare function Select<Value extends string>({ options, ariaLabel, value, onChange, multiple, fullWidth, variant, classes, disabled, icon, showIconInOptions, className, }: SelectProps<Value>): React$1.JSX.Element;
 
+type MultiSelectVariant = 'primary' | 'secondary';
+interface MultiSelectOption<TValue extends string = string> {
+    value: TValue;
+    label: ReactNode;
+    iconUrl?: string;
+    icon?: ReactNode;
+    disabled?: boolean;
+}
+interface MultiSelectClasses {
+    root?: string;
+    trigger?: string;
+    popover?: string;
+    option?: string;
+}
+
+interface MultiSelectProps<TValue extends string = string> {
+    options: MultiSelectOption<TValue>[];
+    value?: TValue[];
+    onChange?: (value: TValue[]) => void;
+    placeholder?: string;
+    disabled?: boolean;
+    fullWidth?: boolean;
+    variant?: MultiSelectVariant;
+    ariaLabel?: string;
+    classes?: MultiSelectClasses;
+    className?: string;
+    triggerIcon?: ReactNode;
+    arrowIcon?: ReactNode;
+    renderTriggerLabel?: (selected: MultiSelectOption<TValue>[]) => ReactNode;
+    renderOption?: (option: MultiSelectOption<TValue>, isActive: boolean) => ReactNode;
+}
+declare function MultiSelect<TValue extends string = string>({ options, value, onChange, placeholder, disabled, fullWidth, variant, ariaLabel, classes, className, triggerIcon, arrowIcon, renderTriggerLabel, renderOption, }: MultiSelectProps<TValue>): React$1.JSX.Element;
+
 interface SwitchConfig {
     id: string;
     label: string;
@@ -912,105 +945,6 @@ interface VerticalSpacerProps {
 }
 declare function VerticalSpacer({ size, isFlexChild }: VerticalSpacerProps): React$1.JSX.Element;
 
-interface NavigationBarProps {
-    header?: ReactNode;
-    footer?: ReactNode;
-    children: ReactNode;
-    className?: string;
-    /** Render as <ul> by default; set to false to render as a <div> for non-list contexts. */
-    asList?: boolean;
-}
-declare function NavigationBar({ header, footer, children, className, asList, }: NavigationBarProps): React$1.JSX.Element;
-
-type TabVariant = 'primary' | 'secondary';
-
-interface TabDescriptor<TValue = string> {
-    label: ReactNode;
-    value: TValue;
-    icon?: ReactNode;
-    disabled?: boolean;
-}
-interface TabBarProps<TValue = string> {
-    tabs: TabDescriptor<TValue>[];
-    activeValue: TValue;
-    onTabChange: (value: TValue) => void;
-    variant?: TabVariant;
-    className?: string;
-    /** 'scroll' shows a horizontal overflow scroller; 'wrap' allows tabs to wrap. */
-    overflow?: 'scroll' | 'wrap';
-    /** Optional sticky offset (px). Caller controls whether to make it sticky. */
-    isSticky?: boolean;
-    stickToTopThreshold?: number;
-    disableBorder?: boolean;
-    /** Optional renderer for cases where each tab should be a link (e.g., url-linked tabs). */
-    renderTab?: (tab: TabDescriptor<TValue>, isActive: boolean, defaultProps: {
-        className: string;
-    }) => ReactNode;
-}
-declare function TabBar<TValue = string>({ tabs, activeValue, onTabChange, variant, className, overflow, isSticky, stickToTopThreshold, disableBorder, renderTab, }: TabBarProps<TValue>): React$1.JSX.Element;
-
-interface TabContentProps<TValue = string> {
-    value: TValue;
-    activeValue: TValue;
-    children: ReactNode;
-    className?: string;
-    /** When true, the content stays mounted but is hidden when inactive. */
-    keepMounted?: boolean;
-}
-declare function TabContent<TValue = string>({ value, activeValue, children, className, keepMounted, }: TabContentProps<TValue>): React$1.JSX.Element | null;
-
-interface MenuOption {
-    id: string;
-    label: ReactNode;
-    icon?: ReactNode;
-    endText?: ReactNode;
-    endIcon?: ReactNode;
-    disabled?: boolean;
-}
-type MenuItemDescriptor = MenuOption | {
-    divider: true;
-};
-interface MenuProps {
-    options: MenuItemDescriptor[];
-    label?: ReactNode;
-    className?: string;
-    onSelect?: (id: string, e: React$1.MouseEvent<HTMLButtonElement>) => void;
-}
-declare function Menu({ options, label, className, onSelect }: MenuProps): React$1.JSX.Element;
-
-type MultiSelectVariant = 'primary' | 'secondary';
-interface MultiSelectOption<TValue extends string = string> {
-    value: TValue;
-    label: ReactNode;
-    iconUrl?: string;
-    icon?: ReactNode;
-    disabled?: boolean;
-}
-interface MultiSelectClasses {
-    root?: string;
-    trigger?: string;
-    popover?: string;
-    option?: string;
-}
-
-interface MultiSelectProps<TValue extends string = string> {
-    options: MultiSelectOption<TValue>[];
-    value?: TValue[];
-    onChange?: (value: TValue[]) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    fullWidth?: boolean;
-    variant?: MultiSelectVariant;
-    ariaLabel?: string;
-    classes?: MultiSelectClasses;
-    className?: string;
-    triggerIcon?: ReactNode;
-    arrowIcon?: ReactNode;
-    renderTriggerLabel?: (selected: MultiSelectOption<TValue>[]) => ReactNode;
-    renderOption?: (option: MultiSelectOption<TValue>, isActive: boolean) => ReactNode;
-}
-declare function MultiSelect<TValue extends string = string>({ options, value, onChange, placeholder, disabled, fullWidth, variant, ariaLabel, classes, className, triggerIcon, arrowIcon, renderTriggerLabel, renderOption, }: MultiSelectProps<TValue>): React$1.JSX.Element;
-
 interface DataTableColumn<TRow extends object> {
     /** Stable column id (unique). */
     id: string;
@@ -1074,6 +1008,35 @@ interface GridViewProps<TItem> {
     getItemKey?: (item: TItem, index: number) => string | number;
 }
 declare function GridView<TItem>({ items, renderItem, columns, gapSize, className, emptyState, getItemKey, }: GridViewProps<TItem>): React$1.JSX.Element;
+
+interface MenuOption {
+    id: string;
+    label: ReactNode;
+    icon?: ReactNode;
+    endText?: ReactNode;
+    endIcon?: ReactNode;
+    disabled?: boolean;
+}
+type MenuItemDescriptor = MenuOption | {
+    divider: true;
+};
+interface MenuProps {
+    options: MenuItemDescriptor[];
+    label?: ReactNode;
+    className?: string;
+    onSelect?: (id: string, e: React$1.MouseEvent<HTMLButtonElement>) => void;
+}
+declare function Menu({ options, label, className, onSelect }: MenuProps): React$1.JSX.Element;
+
+interface NavigationBarProps {
+    header?: ReactNode;
+    footer?: ReactNode;
+    children: ReactNode;
+    className?: string;
+    /** Render as <ul> by default; set to false to render as a <div> for non-list contexts. */
+    asList?: boolean;
+}
+declare function NavigationBar({ header, footer, children, className, asList, }: NavigationBarProps): React$1.JSX.Element;
 
 interface SuggestionList {
     label: string;
@@ -1177,11 +1140,64 @@ declare function useKeyboardNavigationState(inputRef: RefObject<HTMLInputElement
     keyboardNavState: KeyboardNavState;
 };
 
+type TabVariant = 'primary' | 'secondary';
+
+interface TabDescriptor<TValue = string> {
+    label: ReactNode;
+    value: TValue;
+    icon?: ReactNode;
+    disabled?: boolean;
+}
+interface TabBarProps<TValue = string> {
+    tabs: TabDescriptor<TValue>[];
+    activeValue: TValue;
+    onTabChange: (value: TValue) => void;
+    variant?: TabVariant;
+    className?: string;
+    /** 'scroll' shows a horizontal overflow scroller; 'wrap' allows tabs to wrap. */
+    overflow?: 'scroll' | 'wrap';
+    /** Optional sticky offset (px). Caller controls whether to make it sticky. */
+    isSticky?: boolean;
+    stickToTopThreshold?: number;
+    disableBorder?: boolean;
+    /** Optional renderer for cases where each tab should be a link (e.g., url-linked tabs). */
+    renderTab?: (tab: TabDescriptor<TValue>, isActive: boolean, defaultProps: {
+        className: string;
+    }) => ReactNode;
+}
+declare function TabBar<TValue = string>({ tabs, activeValue, onTabChange, variant, className, overflow, isSticky, stickToTopThreshold, disableBorder, renderTab, }: TabBarProps<TValue>): React$1.JSX.Element;
+
+interface TabContentProps<TValue = string> {
+    value: TValue;
+    activeValue: TValue;
+    children: ReactNode;
+    className?: string;
+    /** When true, the content stays mounted but is hidden when inactive. */
+    keepMounted?: boolean;
+}
+declare function TabContent<TValue = string>({ value, activeValue, children, className, keepMounted, }: TabContentProps<TValue>): React$1.JSX.Element | null;
+
+interface AccordionProps {
+    className?: string;
+    description: React$1.ReactElement;
+    summary: React$1.ReactElement;
+    isOpen?: boolean;
+    onStateChange?: (open: boolean) => void | Promise<void>;
+}
+declare const Accordion: FC<AccordionProps>;
+
 interface CenteredCircularProgressProps {
     variant?: 'primary' | 'secondary' | 'dark' | 'light';
     centered?: boolean;
 }
 declare const CenteredCircularProgress: FC<CenteredCircularProgressProps>;
+
+interface EntityImageGalleryProps {
+    images: string[];
+    className?: string;
+    onImageClick?: (index: number) => void;
+}
+declare const EntityImageGallery: FC<EntityImageGalleryProps>;
 
 declare const FOOTER_HEIGHT = 400;
 declare function Footer(): React$1.JSX.Element;
@@ -1211,6 +1227,16 @@ interface LoadingIndicatorProps {
     message?: string;
 }
 declare const LoadingIndicator: FC<LoadingIndicatorProps>;
+
+interface NativeCarouselProps<T = unknown> {
+    items: T[];
+    renderItem: (item: T, index: number) => React$1.ReactNode;
+    rootClassName?: string;
+    itemClassName?: string | ((item: T) => string);
+    arrowButtonClassName?: string;
+    snap?: boolean;
+}
+declare function NativeCarousel<T>(props: NativeCarouselProps<T>): React$1.JSX.Element;
 
 interface NoResultsProps {
     className?: string;
@@ -1316,32 +1342,6 @@ interface ViewSwitcherProps<T extends string> {
     className?: string;
 }
 declare function ViewSwitcher<T extends string>({ onViewChange, view, views, className, }: ViewSwitcherProps<T>): React$1.JSX.Element;
-
-interface AccordionProps {
-    className?: string;
-    description: React$1.ReactElement;
-    summary: React$1.ReactElement;
-    isOpen?: boolean;
-    onStateChange?: (open: boolean) => void | Promise<void>;
-}
-declare const Accordion: FC<AccordionProps>;
-
-interface EntityImageGalleryProps {
-    images: string[];
-    className?: string;
-    onImageClick?: (index: number) => void;
-}
-declare const EntityImageGallery: FC<EntityImageGalleryProps>;
-
-interface NativeCarouselProps<T = unknown> {
-    items: T[];
-    renderItem: (item: T, index: number) => React$1.ReactNode;
-    rootClassName?: string;
-    itemClassName?: string | ((item: T) => string);
-    arrowButtonClassName?: string;
-    snap?: boolean;
-}
-declare function NativeCarousel<T>(props: NativeCarouselProps<T>): React$1.JSX.Element;
 
 interface DocIconProps {
     className?: string;
