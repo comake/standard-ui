@@ -154,6 +154,47 @@ export function Example() {
 }
 ```
 
+### KanbanBoard
+
+Item-shape-agnostic Kanban board with optional swimlanes, drag-and-drop
+(via `@dnd-kit/core`), and a render-card slot. The board does not infer
+columns — consumers pass a pre-computed `columns` array.
+
+```tsx
+import {
+  KanbanBoard,
+  KANBAN_UNASSIGNED_COLUMN_KEY,
+  type KanbanColumnDef,
+} from "standard-ui";
+
+type Issue = { id: string; title: string; status: string; assignee?: string };
+
+const columns: KanbanColumnDef[] = [
+  { key: "todo", label: "To do" },
+  { key: "doing", label: "In progress" },
+  { key: "done", label: "Done" },
+  { key: KANBAN_UNASSIGNED_COLUMN_KEY, label: "Unassigned" },
+];
+
+export function Board({ issues }: { issues: Issue[] }) {
+  return (
+    <KanbanBoard
+      items={issues}
+      getItemId={(i) => i.id}
+      getItemColumnKey={(i) => i.status || KANBAN_UNASSIGNED_COLUMN_KEY}
+      columns={columns}
+      renderCard={(i) => <div className="p-2">{i.title}</div>}
+      onItemMove={async (id, target) => moveIssue(id, target.columnKey)}
+    />
+  );
+}
+```
+
+Add `getItemSwimlaneKey` + `swimlanes` to render swimlanes (e.g. one row
+per assignee). Pass `onCreateInColumn` to surface a "Create" affordance in
+each column header. Read-only mode is enabled by omitting `onItemMove` —
+no `DndContext` is rendered.
+
 ## Components
 
 | Component | Description |
@@ -167,6 +208,7 @@ export function Example() {
 | `CircularProgress` | Spinner SVG. |
 | `ClickAwayListener` | Wrapper that fires `onClickAway` when a click lands outside its child. |
 | `HorizontalSpacer` / `VerticalSpacer` | Token-sized spacing elements (`xxxxs` … `xxxxl`). |
+| `KanbanBoard` | Item-agnostic Kanban board with optional swimlanes, `@dnd-kit` drag-and-drop, sticky column headers, and a `renderCard` slot. |
 | `NavigationBarHeader` | Section header with left/right content and optional icons. |
 | `NavigationBarItem` | List/link row with icons, active state, automatic overflow tooltip, and accessible keyboard handling. |
 | `NavigationBarItemWithDropdown` | `NavigationBarItem` plus a right-click context popover backed by `SearchableOptionsList`. |
@@ -214,6 +256,7 @@ src/
     ├── index.ts                # Public component exports
     ├── index.css               # @tailwind base/components/utilities
     ├── Button/                 # Compound components live in folders
+    ├── KanbanBoard/
     ├── SearchList/
     ├── TextInput/
     ├── SvgIcon/                # Icon registry + individual icon components
@@ -253,7 +296,7 @@ This runs `eslint --fix`, clears `dist/`, and produces:
 }
 ```
 
-Internal dependencies bundled with the library: `@radix-ui/react-popover`, `@radix-ui/react-tooltip`, `@radix-ui/react-context-menu`, `lodash`.
+Internal dependencies bundled with the library: `@radix-ui/react-popover`, `@radix-ui/react-tooltip`, `@radix-ui/react-context-menu`, `@dnd-kit/core`, `lodash`.
 
 ## Contributing
 
