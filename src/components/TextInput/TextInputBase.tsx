@@ -27,8 +27,6 @@ export interface TextInputBaseProps {
 
 const variantToClassMapping: Record<TextInputVariants, string> = {
   primary: 'primary',
-  // secondary: 'secondary horizontal-padding-secondary vertical-padding-secondary',
-  // input: 'input px-2',
 };
 
 export function TextInputBase({

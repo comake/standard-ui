@@ -1,10 +1,12 @@
-import React, { MutableRefObject, ReactNode, forwardRef, useEffect, useRef, useState } from 'react';
-import SvgIcon, { SvgExternalIconProps, SvgIconProps, SvgSupportedIconProps } from './SvgIcon';
+import React, { ReactNode, forwardRef, useEffect, useRef, useState } from 'react';
+import SvgIcon, { SvgExternalIconProps, SvgSupportedIconProps } from './SvgIcon';
 import Typography from './Typography';
 import { twMerge } from 'tailwind-merge';
 import { TooltipProps, Tooltip } from './Tooltip';
+import { toSvgIconProps } from './_internal/svgIconProps';
+import { mergeRefs } from './_internal/mergeRefs';
+import type { SpacingVariants } from './_internal/types';
 
-type SpacingVariants = 0 | 1 | 2;
 type NavigationBarVariants = 'primary' | 'secondary';
 
 export interface NavigationBarItemClasses {
@@ -122,12 +124,8 @@ export const NavigationBarItem = forwardRef<HTMLLIElement | HTMLAnchorElement, N
             disabled ? 'disabled cursor-not-allowed opacity-50 pointer-events-none' : '',
             cn
         );
-        const startIconProps =
-            startIcon &&
-            ((typeof startIcon === 'string' ? { icon: startIcon } : { ExternalIcon: startIcon }) as SvgIconProps);
-        const endIconProps =
-            endIcon &&
-            ((typeof endIcon === 'string' ? { icon: endIcon } : { ExternalIcon: endIcon }) as SvgIconProps);
+        const startIconProps = startIcon && toSvgIconProps(startIcon);
+        const endIconProps = endIcon && toSvgIconProps(endIcon);
 
         // Render start icon with or without independent click handler
         const StartIconElement = startIconProps && (
@@ -193,15 +191,7 @@ export const NavigationBarItem = forwardRef<HTMLLIElement | HTMLAnchorElement, N
 
         const style: React.CSSProperties = leftIndent > 0 ? { paddingLeft: `${leftIndent}px` } : {};
 
-        // Combine refs properly
-        const setRefs = (node: HTMLLIElement | HTMLAnchorElement | null) => {
-            localRef.current = node;
-            if (typeof ref === 'function') {
-                ref(node);
-            } else if (ref) {
-                (ref as MutableRefObject<HTMLLIElement | HTMLAnchorElement | null>).current = node;
-            }
-        };
+        const setRefs = mergeRefs<HTMLLIElement | HTMLAnchorElement>(localRef, ref);
 
         const NavBarContent = link ? (
             <Link
