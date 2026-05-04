@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { SvgSupportedIconProps } from './SvgIcon';
+import type { SpacingVariants } from './_internal/types';
 type NavigationBarVariants = 'primary' | 'secondary';
-type SpacingVariants = 0 | 1 | 2;
 interface NavigationBarHeaderProps {
     contentLeft: string | ReactNode;
     contentRight?: string | ReactNode;

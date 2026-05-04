@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { SvgExternalIconProps, SvgSupportedIconProps } from './SvgIcon';
 import { TooltipProps } from './Tooltip';
-type SpacingVariants = 0 | 1 | 2;
+import type { SpacingVariants } from './_internal/types';
 type NavigationBarVariants = 'primary' | 'secondary';
 export interface NavigationBarItemClasses {
     root?: string;

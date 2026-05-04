@@ -11,6 +11,7 @@ export * from "./Dialog";
 export * from "./Drawer";
 export * from "./DropdownMenu";
 export * from "./HorizontalSpacer";
+export * from "./KanbanBoard";
 export * from "./Layouts";
 export * from "./NavigationBarHeader";
 export * from "./NavigationBarItem";

@@ -1,5 +1,6 @@
 import React$1, { PropsWithChildren, FC, ComponentType, HTMLProps, MutableRefObject, ReactNode, RefObject, ElementType, ReactElement, Dispatch, SetStateAction } from 'react';
 import * as RxDialog from '@radix-ui/react-dialog';
+import { UniqueIdentifier } from '@dnd-kit/core';
 import * as RxPopover from '@radix-ui/react-popover';
 import * as RxToast from '@radix-ui/react-toast';
 
@@ -320,13 +321,8 @@ interface DialogCloseProps extends PropsWithChildren {
 }
 declare function DialogClose({ asChild, className, icon, iconClassName, ariaLabel, children, }: DialogCloseProps): React$1.JSX.Element;
 
-interface DrawerProps extends PropsWithChildren {
-    open?: boolean;
-    defaultOpen?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    modal?: boolean;
-}
-declare function Drawer({ open, defaultOpen, onOpenChange, modal, children, }: DrawerProps): React$1.JSX.Element;
+type DrawerProps = DialogProps;
+declare function Drawer(props: DrawerProps): React$1.JSX.Element;
 
 interface DrawerTriggerProps extends PropsWithChildren {
     asChild?: boolean;
@@ -449,12 +445,109 @@ interface DropdownMenuGroupProps extends PropsWithChildren {
 }
 declare function DropdownMenuGroup({ className, children, }: DropdownMenuGroupProps): React$1.JSX.Element;
 
-type HorizontalSpacerSize = 'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
+type SpacerSize = 'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
+
+type HorizontalSpacerSize = SpacerSize;
 interface HorizontalSpacerProps {
     size: HorizontalSpacerSize;
     isFlexChild?: boolean;
 }
 declare function HorizontalSpacer({ size, isFlexChild }: HorizontalSpacerProps): React$1.JSX.Element;
+
+type KanbanColumnDef = {
+    key: string;
+    label: string;
+    /** Optional override; defaults to the count of items in the column. */
+    count?: number;
+    /** Optional rendered into the column header, replacing the default count chip. */
+    headerAction?: React$1.ReactNode;
+};
+type KanbanSwimlaneDef = {
+    key: string;
+    label?: string;
+};
+type KanbanMoveTarget = {
+    columnKey: string;
+    swimlaneKey?: string;
+};
+interface KanbanBoardProps<TItem> {
+    items: TItem[];
+    /** Stable id used as the DnD id and react key. */
+    getItemId: (item: TItem) => string;
+    /** Which column an item belongs in. Return `KANBAN_UNASSIGNED_COLUMN_KEY` for none. */
+    getItemColumnKey: (item: TItem) => string;
+    /** Optional swimlane partitioning. Omit for a single horizontal strip. */
+    getItemSwimlaneKey?: (item: TItem) => string;
+    /** Column order + labels. The board does not infer columns. */
+    columns: KanbanColumnDef[];
+    /** Swimlane order + labels. Required when `getItemSwimlaneKey` is provided. */
+    swimlanes?: KanbanSwimlaneDef[];
+    renderCard: (item: TItem) => React$1.ReactNode;
+    /** Optional dedicated drag-overlay preview. Defaults to `renderCard`. */
+    renderDragPreview?: (item: TItem) => React$1.ReactNode;
+    /** Pass to enable drag-and-drop. */
+    onItemMove?: (itemId: string, target: KanbanMoveTarget, source: KanbanMoveTarget) => void | Promise<void>;
+    /** When set, each column header shows a Create affordance. */
+    onCreateInColumn?: (target: KanbanMoveTarget) => void;
+    /** Tailwind class controlling vertical gap between cards in a column. */
+    gapClassName?: string;
+    className?: string;
+    classes?: {
+        column?: string;
+        columnHeader?: string;
+        swimlaneHeader?: string;
+    };
+}
+
+declare function KanbanBoard<TItem>(props: KanbanBoardProps<TItem>): React$1.JSX.Element;
+
+interface KanbanColumnProps<TItem> {
+    column: KanbanColumnDef;
+    swimlaneKey?: string;
+    swimlaneLabel?: string;
+    items: TItem[];
+    getItemId: (item: TItem) => string;
+    renderCard: (item: TItem) => React$1.ReactNode;
+    isDragEnabled: boolean;
+    onCreateInColumn?: (target: {
+        columnKey: string;
+        swimlaneKey?: string;
+    }) => void;
+    gapClassName: string;
+    usingSwimlanes: boolean;
+    className?: string;
+    headerClassName?: string;
+}
+declare function KanbanColumn<TItem>(props: KanbanColumnProps<TItem>): React$1.JSX.Element;
+
+type KanbanDraggableCardProps = {
+    id: string;
+    columnKey: string;
+    swimlaneKey?: string;
+    children: React$1.ReactNode;
+};
+declare const KanbanDraggableCard: (props: KanbanDraggableCardProps) => React$1.JSX.Element;
+
+type KanbanDroppableColumnBodyProps = {
+    columnKey: string;
+    swimlaneKey?: string;
+    isDragEnabled: boolean;
+    children: React$1.ReactNode;
+};
+declare const KanbanDroppableColumnBody: (props: KanbanDroppableColumnBodyProps) => React$1.JSX.Element;
+
+declare const DROP_ID_PREFIX = "kanban-col:";
+type KanbanDropPayload = {
+    columnKey: string;
+    swimlaneKey?: string;
+};
+declare const buildDropId: (columnKey: string, swimlaneKey?: string) => string;
+declare const parseDropId: (id: UniqueIdentifier) => KanbanDropPayload | null;
+
+/** Column key used when an item's column-by property has no value. */
+declare const KANBAN_UNASSIGNED_COLUMN_KEY = "__kanban_unassigned__";
+/** Sentinel value indicating no swimlane grouping (single horizontal strip). */
+declare const KANBAN_SWIMLANE_GROUP_NONE = "";
 
 interface AppShellClasses {
     root?: string;
@@ -526,8 +619,9 @@ interface MobileDrawerShellProps {
 }
 declare const MobileDrawerShell: FC<PropsWithChildren<MobileDrawerShellProps>>;
 
+type SpacingVariants = 0 | 1 | 2;
+
 type NavigationBarVariants$1 = 'primary' | 'secondary';
-type SpacingVariants$1 = 0 | 1 | 2;
 interface NavigationBarHeaderProps {
     contentLeft: string | ReactNode;
     contentRight?: string | ReactNode;
@@ -535,12 +629,11 @@ interface NavigationBarHeaderProps {
     leftIcon?: SvgSupportedIconProps['icon'];
     rightIcon?: SvgSupportedIconProps['icon'];
     className?: string;
-    spacing?: SpacingVariants$1;
+    spacing?: SpacingVariants;
     onClick?: () => void;
 }
 declare function NavigationBarHeader({ contentLeft, contentRight, leftIcon, rightIcon, variant, className: cn, spacing, onClick, }: NavigationBarHeaderProps): React$1.JSX.Element;
 
-type SpacingVariants = 0 | 1 | 2;
 type NavigationBarVariants = 'primary' | 'secondary';
 interface NavigationBarItemClasses {
     root?: string;
@@ -938,7 +1031,7 @@ interface ToggleProps {
 }
 declare function Toggle({ isActive, onToggle }: ToggleProps): React$1.JSX.Element;
 
-type VerticalSpacerSize = 'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
+type VerticalSpacerSize = SpacerSize;
 interface VerticalSpacerProps {
     size: VerticalSpacerSize;
     isFlexChild?: boolean;
@@ -1374,4 +1467,4 @@ type ClassValue = string | number | null | false | undefined | ClassValue[] | {
 };
 declare function cn(...inputs: ClassValue[]): string;
 
-export { Accordion, type AccordionProps, Alert, AlertActions, type AlertActionsProps, AlertClose, type AlertCloseProps, AlertDescription, type AlertDescriptionProps, AlertIcon, type AlertIconProps, type AlertProps, AlertTitle, type AlertTitleProps, type AlertVariants, AppShell, type AppShellClasses, type AppShellProps, Avatar, AvatarList, Button, type ButtonProps, ButtonsSet, type ButtonsSetProps, CardContent, type CardContentProps, type CardContentVariants, CenteredCircularProgress, type CenteredCircularProgressProps, Checkbox, type CheckboxProps, CircularProgress, type CircularProgressProps, type ClassValue, ClickAwayListener, type ClickAwayListenerProps, type ClickHandler, type CollapsibleSidebarClasses, CollapsibleSidebarLayout, type CollapsibleSidebarLayoutProps, type CreateNewComponent, type CreateNewComponentProps, DataTable, type DataTableCellHeight, type DataTableClasses, type DataTableColumn, type DataTableProps, Dialog, DialogActions, type DialogActionsProps, DialogBody, type DialogBodyProps, DialogClose, type DialogCloseProps, DialogContent, type DialogContentProps, DialogDescription, type DialogDescriptionProps, DialogFooter, type DialogFooterAlignment, type DialogFooterProps, DialogHeader, type DialogHeaderProps, type DialogProps, type DialogSize, DialogTitle, type DialogTitleProps, DialogTrigger, type DialogTriggerProps, type DialogVariants, DocIcon, type DocIconProps, Drawer, DrawerBody, type DrawerBodyProps, DrawerClose, type DrawerCloseProps, DrawerContent, type DrawerContentProps, DrawerDescription, type DrawerDescriptionProps, DrawerFooter, type DrawerFooterAlignment, type DrawerFooterProps, DrawerHeader, type DrawerHeaderProps, type DrawerProps, type DrawerSide, type DrawerSize, DrawerTitle, type DrawerTitleProps, DrawerTrigger, type DrawerTriggerProps, type DrawerVariants, DropdownMenu, type DropdownMenuAlign, DropdownMenuContent, type DropdownMenuContentProps, DropdownMenuGroup, type DropdownMenuGroupProps, DropdownMenuItem, type DropdownMenuItemColorVariant, type DropdownMenuItemProps, DropdownMenuLabel, type DropdownMenuLabelProps, type DropdownMenuProps, DropdownMenuSeparator, type DropdownMenuSeparatorProps, type DropdownMenuSide, DropdownMenuTrigger, type DropdownMenuTriggerProps, type DropdownMenuVariants, EntityImageGallery, type EntityImageGalleryProps, EventPin, type EventPinProps, FOOTER_HEIGHT, type FixedSidebarClasses, FixedSidebarLayout, type FixedSidebarLayoutProps, type FlattenedList, FlattenedListItem, FolderIcon, type FolderIconProps, Footer, FullScreenOverlayLoader, type FullScreenOverlayLoaderProps, type GridGapSize, GridView, type GridViewProps, HorizontalSpacer, type IImageProps, type IconProps, ImageLoader, type LabelValue, type ListItemRenderer, ListPosValues, LoadMoreButton, type LoadMoreButtonProps, LoadingIndicator, type LoadingIndicatorProps, MOBILE_BREAKPOINT_PX, Menu, type MenuItemDescriptor, type MenuOption, type MenuProps, MobileDrawerShell, type MobileDrawerShellClasses, type MobileDrawerShellProps, MultiSelect, type MultiSelectClasses, type MultiSelectOption, type MultiSelectProps, type MultiSelectVariant, NativeCarousel, type NativeCarouselProps, NavigationBar, NavigationBarHeader, NavigationBarItem, type NavigationBarItemClasses, type NavigationBarItemProps, type NavigationBarItemWithDropDownProps, NavigationBarItemWithDropdown, type NavigationBarProps, NoResults, type NoResultsProps, OTPInput as OtpInput, OverlaySearchHeader, type OverlaySearchHeaderProps, PageColumns, PageContentOverflowSection, type PageContentOverflowSectionProps, PageContentSection, type PageContentSectionProps, PlacePin, type PlacePinProps, Popover, type PopoverAlign, PopoverArrow, type PopoverArrowProps, PopoverClose, type PopoverCloseProps, PopoverContent, type PopoverContentProps, type PopoverProps, type PopoverSide, PopoverTrigger, type PopoverTriggerProps, type PopoverVariants, PoweredByComake, type PoweredByComakeProps, RatingBar, type RatingBarProps, RenameView, type RenameViewProps, type Router, SEARCH_SELECT_SEPARATOR, SearchAndSelect, type SearchAndSelectProps, type SearchListItem, SearchListLocal, SearchListLocalPopup, type SearchListLocalPopupProps, type SearchListLocalProps, SearchListNetwork, type SearchListNetworkProps, SearchableOptionsList, type SearchableOptionsListProps, SectionHeader, type SectionHeaderProps, Select, type SelectBaseProps, SelectButton, type SelectButtonProps, type SelectMultipleProps, type SelectOption, type SelectProps, type SelectSingleProps, type SelectVariants, type StatusBarProps, type SuggestionItem, type SuggestionList, SuggestionListItem, type SvgExternalIconProps, SvgIcon, type SvgIconProps, type SvgSupportedIconProps, Switch, SwitchButton, type SwitchConfig, type SwitchProps, TabBar, type TabBarProps, TabButton, type TabButtonBaseProps, type TabButtonProps, TabButtonWithCount, type TabButtonWithCountProps, TabContent, type TabContentProps, type TabDescriptor, type TabLinkButtonProps, Tag, TextInput, type TextInputProps, Toast, ToastAction, type ToastActionProps, ToastClose, type ToastCloseProps, ToastDescription, type ToastDescriptionProps, type ToastProps, ToastProvider, type ToastProviderProps, ToastTitle, type ToastTitleProps, type ToastVariants, ToastViewport, type ToastViewportPosition, type ToastViewportProps, Toggle, Tooltip, type TooltipProps, Typography, type TypographyElements, type TypographyProps, type TypographyVariants, UserAvatar, VerticalSpacer, type VerticalSpacerSize, ViewSwitcher, type ViewSwitcherProps, buildSuggestionListFromSelectOptions, cn, createFlattenedList, createRendererWithNavigationBarItem, filterSortSuggestions, getLabel, getList, isValueInListDeep, isValueInListShallow, useClickAway, useIsMobile, useKeyboardNavigationState, useMediaQuery };
+export { Accordion, type AccordionProps, Alert, AlertActions, type AlertActionsProps, AlertClose, type AlertCloseProps, AlertDescription, type AlertDescriptionProps, AlertIcon, type AlertIconProps, type AlertProps, AlertTitle, type AlertTitleProps, type AlertVariants, AppShell, type AppShellClasses, type AppShellProps, Avatar, AvatarList, Button, type ButtonProps, ButtonsSet, type ButtonsSetProps, CardContent, type CardContentProps, type CardContentVariants, CenteredCircularProgress, type CenteredCircularProgressProps, Checkbox, type CheckboxProps, CircularProgress, type CircularProgressProps, type ClassValue, ClickAwayListener, type ClickAwayListenerProps, type ClickHandler, type CollapsibleSidebarClasses, CollapsibleSidebarLayout, type CollapsibleSidebarLayoutProps, type CreateNewComponent, type CreateNewComponentProps, DROP_ID_PREFIX, DataTable, type DataTableCellHeight, type DataTableClasses, type DataTableColumn, type DataTableProps, Dialog, DialogActions, type DialogActionsProps, DialogBody, type DialogBodyProps, DialogClose, type DialogCloseProps, DialogContent, type DialogContentProps, DialogDescription, type DialogDescriptionProps, DialogFooter, type DialogFooterAlignment, type DialogFooterProps, DialogHeader, type DialogHeaderProps, type DialogProps, type DialogSize, DialogTitle, type DialogTitleProps, DialogTrigger, type DialogTriggerProps, type DialogVariants, DocIcon, type DocIconProps, Drawer, DrawerBody, type DrawerBodyProps, DrawerClose, type DrawerCloseProps, DrawerContent, type DrawerContentProps, DrawerDescription, type DrawerDescriptionProps, DrawerFooter, type DrawerFooterAlignment, type DrawerFooterProps, DrawerHeader, type DrawerHeaderProps, type DrawerProps, type DrawerSide, type DrawerSize, DrawerTitle, type DrawerTitleProps, DrawerTrigger, type DrawerTriggerProps, type DrawerVariants, DropdownMenu, type DropdownMenuAlign, DropdownMenuContent, type DropdownMenuContentProps, DropdownMenuGroup, type DropdownMenuGroupProps, DropdownMenuItem, type DropdownMenuItemColorVariant, type DropdownMenuItemProps, DropdownMenuLabel, type DropdownMenuLabelProps, type DropdownMenuProps, DropdownMenuSeparator, type DropdownMenuSeparatorProps, type DropdownMenuSide, DropdownMenuTrigger, type DropdownMenuTriggerProps, type DropdownMenuVariants, EntityImageGallery, type EntityImageGalleryProps, EventPin, type EventPinProps, FOOTER_HEIGHT, type FixedSidebarClasses, FixedSidebarLayout, type FixedSidebarLayoutProps, type FlattenedList, FlattenedListItem, FolderIcon, type FolderIconProps, Footer, FullScreenOverlayLoader, type FullScreenOverlayLoaderProps, type GridGapSize, GridView, type GridViewProps, HorizontalSpacer, type IImageProps, type IconProps, ImageLoader, KANBAN_SWIMLANE_GROUP_NONE, KANBAN_UNASSIGNED_COLUMN_KEY, KanbanBoard, type KanbanBoardProps, KanbanColumn, type KanbanColumnDef, type KanbanColumnProps, KanbanDraggableCard, type KanbanDraggableCardProps, type KanbanDropPayload, KanbanDroppableColumnBody, type KanbanDroppableColumnBodyProps, type KanbanMoveTarget, type KanbanSwimlaneDef, type LabelValue, type ListItemRenderer, ListPosValues, LoadMoreButton, type LoadMoreButtonProps, LoadingIndicator, type LoadingIndicatorProps, MOBILE_BREAKPOINT_PX, Menu, type MenuItemDescriptor, type MenuOption, type MenuProps, MobileDrawerShell, type MobileDrawerShellClasses, type MobileDrawerShellProps, MultiSelect, type MultiSelectClasses, type MultiSelectOption, type MultiSelectProps, type MultiSelectVariant, NativeCarousel, type NativeCarouselProps, NavigationBar, NavigationBarHeader, NavigationBarItem, type NavigationBarItemClasses, type NavigationBarItemProps, type NavigationBarItemWithDropDownProps, NavigationBarItemWithDropdown, type NavigationBarProps, NoResults, type NoResultsProps, OTPInput as OtpInput, OverlaySearchHeader, type OverlaySearchHeaderProps, PageColumns, PageContentOverflowSection, type PageContentOverflowSectionProps, PageContentSection, type PageContentSectionProps, PlacePin, type PlacePinProps, Popover, type PopoverAlign, PopoverArrow, type PopoverArrowProps, PopoverClose, type PopoverCloseProps, PopoverContent, type PopoverContentProps, type PopoverProps, type PopoverSide, PopoverTrigger, type PopoverTriggerProps, type PopoverVariants, PoweredByComake, type PoweredByComakeProps, RatingBar, type RatingBarProps, RenameView, type RenameViewProps, type Router, SEARCH_SELECT_SEPARATOR, SearchAndSelect, type SearchAndSelectProps, type SearchListItem, SearchListLocal, SearchListLocalPopup, type SearchListLocalPopupProps, type SearchListLocalProps, SearchListNetwork, type SearchListNetworkProps, SearchableOptionsList, type SearchableOptionsListProps, SectionHeader, type SectionHeaderProps, Select, type SelectBaseProps, SelectButton, type SelectButtonProps, type SelectMultipleProps, type SelectOption, type SelectProps, type SelectSingleProps, type SelectVariants, type StatusBarProps, type SuggestionItem, type SuggestionList, SuggestionListItem, type SvgExternalIconProps, SvgIcon, type SvgIconProps, type SvgSupportedIconProps, Switch, SwitchButton, type SwitchConfig, type SwitchProps, TabBar, type TabBarProps, TabButton, type TabButtonBaseProps, type TabButtonProps, TabButtonWithCount, type TabButtonWithCountProps, TabContent, type TabContentProps, type TabDescriptor, type TabLinkButtonProps, Tag, TextInput, type TextInputProps, Toast, ToastAction, type ToastActionProps, ToastClose, type ToastCloseProps, ToastDescription, type ToastDescriptionProps, type ToastProps, ToastProvider, type ToastProviderProps, ToastTitle, type ToastTitleProps, type ToastVariants, ToastViewport, type ToastViewportPosition, type ToastViewportProps, Toggle, Tooltip, type TooltipProps, Typography, type TypographyElements, type TypographyProps, type TypographyVariants, UserAvatar, VerticalSpacer, type VerticalSpacerSize, ViewSwitcher, type ViewSwitcherProps, buildDropId, buildSuggestionListFromSelectOptions, cn, createFlattenedList, createRendererWithNavigationBarItem, filterSortSuggestions, getLabel, getList, isValueInListDeep, isValueInListShallow, parseDropId, useClickAway, useIsMobile, useKeyboardNavigationState, useMediaQuery };

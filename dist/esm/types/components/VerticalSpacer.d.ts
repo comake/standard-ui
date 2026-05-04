@@ -1,5 +1,6 @@
 import React from 'react';
-export type VerticalSpacerSize = 'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
+import { SpacerSize } from './_internal/spacerSizes';
+export type VerticalSpacerSize = SpacerSize;
 interface VerticalSpacerProps {
     size: VerticalSpacerSize;
     isFlexChild?: boolean;

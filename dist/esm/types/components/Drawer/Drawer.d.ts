@@ -1,9 +1,5 @@
-import React, { PropsWithChildren } from "react";
-export interface DrawerProps extends PropsWithChildren {
-    open?: boolean;
-    defaultOpen?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    modal?: boolean;
-}
-export declare function Drawer({ open, defaultOpen, onOpenChange, modal, children, }: DrawerProps): React.JSX.Element;
+import React from "react";
+import { DialogProps } from "../Dialog/Dialog";
+export type DrawerProps = DialogProps;
+export declare function Drawer(props: DrawerProps): React.JSX.Element;
 export default Drawer;

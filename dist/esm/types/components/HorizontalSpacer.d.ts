@@ -1,5 +1,6 @@
 import React from 'react';
-type HorizontalSpacerSize = 'xxxxs' | 'xxxs' | 'xxs' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
+import { SpacerSize } from './_internal/spacerSizes';
+type HorizontalSpacerSize = SpacerSize;
 interface HorizontalSpacerProps {
     size: HorizontalSpacerSize;
     isFlexChild?: boolean;
